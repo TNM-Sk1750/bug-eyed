@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+packaging/dist/
+packaging/work/
+packaging/*.spec
+tests/gui_shots/
