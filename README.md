@@ -7,6 +7,10 @@ with a bug report drafted for the game's developers.
 
 ![Bug-Eyed while a game runs](docs/live.png)
 
+## Download
+Get the zip from the [latest release](https://github.com/TNM-Sk1750/bug-eyed/releases/latest), unzip the whole folder and open `Bug-Eyed.exe`.
+There is nothing to install. It isn't code-signed, so Windows may warn you first: click **More info**, then **Run anyway**.
+
 ## What it records
 - **Crashes:** crash dumps the game leaves behind, grouped with every earlier crash of that game.
 - **Warnings and errors** from the game's own log and from Windows' Event Viewer.

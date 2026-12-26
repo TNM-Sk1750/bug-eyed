@@ -1,0 +1,43 @@
+# Builds Bug-Eyed from this code on a clean Windows machine and starts it once to prove it runs.
+# Pushing a version tag (v2.3.0) also publishes the zip as a release.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install what it needs
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install -r requirements.txt
+      - name: Build
+        run: packaging\build.cmd
+      - name: Pack the zip
+        run: packaging\pack.ps1
+      - name: Check the packed program
+        run: packaging\try_it.ps1
+      - name: Keep the fingerprint
+        run: Get-Content packaging\dist\*.sha256
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-Item packaging\dist\Bug-Eyed-*.zip
+          if ("v" + $zip.BaseName.Substring(9) -ne $env:GITHUB_REF_NAME) { throw "tag and version differ" }
+          gh release create $env:GITHUB_REF_NAME $zip.FullName "$($zip.FullName).sha256" --title "Bug-Eyed $($env:GITHUB_REF_NAME.Substring(1))" --notes-file packaging\release_notes.md

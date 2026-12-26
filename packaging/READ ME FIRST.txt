@@ -1,0 +1,31 @@
+BUG-EYED
+
+Watches your PC games, records crashes, errors and lag, and explains them in plain English.
+
+
+TO START IT
+1. Unzip the whole folder somewhere you'll keep it, like Documents. Don't run it from inside the zip.
+2. Open Bug-Eyed.exe. There is nothing to install.
+3. Windows may say "Windows protected your PC", because the program isn't signed by a paid publisher.
+   If you got it from github.com/TNM-Sk1750/bug-eyed, click "More info", then "Run anyway".
+
+Then just play. Bug-Eyed sits by the clock as an eye. When a game closes, its report is in the window.
+Closing the window leaves it watching. To stop it, right-click the eye and quit.
+
+
+THE AI PART
+The written explanations need an AI that you have yourself: Claude, ChatGPT, Gemini or a local one.
+Pick it in Settings. Without one you still get the crash records, charts and connection results.
+
+
+YOUR PRIVACY
+Reports stay on your PC, in Documents\Bug-Eyed. If you use an online AI, the details of that game session
+(errors, crash summaries, system details, file paths that can include your Windows user name) go to that AI.
+Look a report over before you share it.
+
+
+TO REMOVE IT
+Quit it, turn off "Start Bug-Eyed with Windows" in Settings if you switched it on, then delete this folder
+and Documents\Bug-Eyed.
+
+Free and open source under the GPL-3.0 (LICENSE.txt). The code: https://github.com/TNM-Sk1750/bug-eyed
