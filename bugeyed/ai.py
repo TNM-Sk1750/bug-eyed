@@ -210,7 +210,7 @@ def find_ollama():
         if os.path.exists(own):
             return own
         d = os.path.dirname(d)
-    p = shutil.which("ollama")
+    p = _which("ollama")
     c = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
     return p or (c if os.path.exists(c) else None)
 
@@ -270,8 +270,25 @@ def _run_cli(cmd, text, timeout, env=None):
     return p.returncode, out.decode("utf-8", "replace").strip(), err.decode("utf-8", "replace").strip()
 
 
+def _which(name):
+    """Like shutil.which, but also sees tools installed after Bug-Eyed started."""
+    import winreg
+    p = shutil.which(name)
+    if p:
+        return p
+    dirs = [os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Links")]
+    for hive, key in ((winreg.HKEY_CURRENT_USER, "Environment"),
+                      (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                dirs.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+        except OSError:
+            pass
+    return shutil.which(name, path=os.pathsep.join(dirs))
+
+
 def find_claude():
-    p = shutil.which("claude")
+    p = _which("claude")
     if p:
         return p
     for c in (os.path.expandvars(r"%USERPROFILE%\.local\bin\claude.exe"),
@@ -283,12 +300,12 @@ def find_claude():
 
 def find_codex():
     c = os.path.expandvars(r"%APPDATA%\npm\codex.cmd")
-    return shutil.which("codex.cmd") or shutil.which("codex.exe") or (c if os.path.exists(c) else None)
+    return _which("codex.cmd") or _which("codex.exe") or (c if os.path.exists(c) else None)
 
 
 def find_agy():
     c = os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Links\agy.exe")
-    return shutil.which("agy") or (c if os.path.exists(c) else None)
+    return _which("agy") or (c if os.path.exists(c) else None)
 
 
 def _ask_claude(prompt, model, cfg):
@@ -638,6 +655,19 @@ def overview():
     return {"provider": choice(cfg), "models": {p: model_for(p, cfg) for p in PROVIDERS}, "base_url": url,
             "has_key": has_key(url), "presets": PRESETS, "name": name(cfg),
             "status": {p: res.get(p, {"state": "problem", "text": "No answer"}) for p in PROVIDERS}}
+
+
+# each maker's own package in winget, the app installer built into Windows
+PACKAGES = {"claude": "Anthropic.ClaudeCode", "chatgpt": "OpenAI.Codex", "gemini": "Google.AntigravityCLI", "local": "Ollama.Ollama"}
+
+
+def install(provider):
+    """Open a window where winget installs the tool. The player sees it happen and can close it."""
+    winget = _which("winget")
+    if not winget:
+        raise ValueError('Windows\' app installer is missing. Get "App Installer" from the Microsoft Store, then try again.')
+    subprocess.Popen(["cmd.exe", "/k", winget, "install", "-e", "--id", PACKAGES[provider], "--source", "winget"],
+                     cwd=os.environ.get("USERPROFILE") or None, creationflags=CREATE_NEW_CONSOLE)
 
 
 def _login_env():

@@ -144,6 +144,16 @@ shot("04_settings", True)
 for pid in ("local", "chatgpt", "gemini", "api"):
     w.page.choose(pid)
     shot("05_ai_" + pid)
+real_over, real_install, asked = w.page.over, ai.install, []
+ai.install = asked.append
+w.page.over = dict(real_over, status={p: {"state": "missing", "text": "Not installed on this PC"} for p in real_over["status"]})
+for pid, tool in (("claude", "Claude Code"), ("chatgpt", "OpenAI's Codex"), ("gemini", "Google's Antigravity CLI"), ("local", "Ollama")):
+    w.page.pick = pid
+    w.page.draw_ai()
+    check("install button for " + pid, press("Install " + tool) and asked[-1] == pid)
+    shot("05_install_" + pid)
+w.page.over, ai.install = real_over, real_install
+w.page.choose("api") if w.page.pick != "api" else w.page.draw_ai()
 w.page.url.setText("http://example.com/v1")
 w.page.model.setText("m")
 w.page.key.setText("SECRET-1")

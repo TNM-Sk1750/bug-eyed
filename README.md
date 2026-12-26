@@ -36,7 +36,7 @@ Reports and settings stay on your PC, in `Documents\Bug-Eyed`. Two things use th
 
 ## AI choices
 Claude (default, through the Claude Code program), Local AI (Ollama), ChatGPT (Codex), Gemini (Antigravity), or any OpenAI-style address.
-You need your own access to whichever one you pick. Everything else works without an AI.
+You need your own access to whichever one you pick. Settings can install the tool it uses (through winget) and opens its sign-in. Everything else works without an AI.
 
 ## Run it from source
 Needs Windows 10 or 11 and Python 3.12.

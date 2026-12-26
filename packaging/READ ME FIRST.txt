@@ -15,7 +15,7 @@ Closing the window leaves it watching. To stop it, right-click the eye and quit.
 
 THE AI PART
 The written explanations need an AI that you have yourself: Claude, ChatGPT, Gemini or a local one.
-Pick it in Settings. Without one you still get the crash records, charts and connection results.
+Pick it in Settings; if its tool is missing there is an Install button. Without one you still get the crash records, charts and connection results.
 
 
 YOUR PRIVACY

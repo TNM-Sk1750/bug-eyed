@@ -15,7 +15,7 @@ import traceback
 
 from .util import SESSIONS, SETTINGS_DIR, VIEWER, load_json
 
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 ERROR_LOG = os.path.join(SETTINGS_DIR, "errors.log")
 MUTEX_NAME, SHOW_EVENT, QUIT_EVENT = "Local\\BugEyedV1", "Local\\BugEyedShow", "Local\\BugEyedQuit"
 

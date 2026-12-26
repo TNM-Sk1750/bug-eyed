@@ -1,5 +1,5 @@
 # Builds Bug-Eyed from this code on a clean Windows machine and starts it once to prove it runs.
-# Pushing a version tag (v2.3.0) also publishes the zip as a release.
+# Pushing a version tag (v2.3.1) also publishes the zip as a release.
 name: Build
 on:
   push:

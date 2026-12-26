@@ -778,6 +778,8 @@ class Settings(Page):
                 add(self.forget)
         elif self.pick == "claude" and st["state"] != "missing":
             add(self.long_sign_in(st))
+        if st["state"] == "missing":
+            add(self.how_to_install(st))
         can = self.pick == "api" or st["state"] in ("ready", "expiring")
         name = next(a[1] for a in AIS if a[0] == self.pick)
         self.save_btn = button(("Save and test " if self.pick == o["provider"] else "Use and test ") + name, self.save_ai, "primary")
@@ -789,6 +791,34 @@ class Settings(Page):
         add(hbox(*row, again))
         self.test_box = QVBoxLayout()
         add(self.test_box)
+
+    def how_to_install(self, st):
+        b = Box(name="inner", pad=16, spacing=7)
+        name, tool, need = {
+            "claude": ("Claude", "Claude Code", "You need your own paid Claude plan."),
+            "chatgpt": ("ChatGPT", "OpenAI's Codex", "You need your own ChatGPT account."),
+            "gemini": ("Gemini", "Google's Antigravity CLI", "You need your own Google account."),
+            "local": ("Local AI", "Ollama", "It's free, needs no account, and works best with a strong graphics card.")}[self.pick]
+        b.add(label("Set up %s on this PC" % name, 16, bold=True))
+        if self.pick == "local" and "no models" in st["text"]:
+            b.add(label("Ollama is here, but it has no AI model yet. Download one in the Ollama app, then press Check again."))
+            return b
+        b.add(label("Only if you want it: nothing is installed unless you press the button, and everything but the written explanations works without an AI. " + (
+                  "This one runs the AI itself on your PC." if self.pick == "local" else "This is only the tool Bug-Eyed uses to reach %s, which runs online." % name)),
+              label(need),
+              label("1.  Press Install. A black window opens and Windows downloads %s from its maker. If it asks a question, type Y and press Enter." % tool),
+              label("2.  When it says it's installed, close the black window and press Check again below."),
+              label("3.  Download a model in the Ollama app, then press Check again." if self.pick == "local" else
+                    "3.  Press the Sign in button that appears, and sign in with your own account."),
+              hbox(button("Install %s" % tool, lambda: self.install(self.pick), "primary")))
+        return b
+
+    def install(self, what):
+        try:
+            ai.install(what)
+            self.win.toast.say("The installer is opening. When it's done, press Check again here.")
+        except Exception as e:
+            self.win.toast.say(str(e), True)
 
     def long_sign_in(self, st):
         b = Box(name="inner", pad=16, spacing=7)
